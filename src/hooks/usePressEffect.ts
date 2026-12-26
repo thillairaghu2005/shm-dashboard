@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-/** Mirrors the original's `classList.add('neumorphic-pressed')` + 300ms setTimeout removal pattern. */
+/** Provides brief pressed-state feedback after form submissions or analysis triggers. */
 export function usePressEffect() {
   const [pressed, setPressed] = useState(false)
   const timeoutRef = useRef<number | null>(null)

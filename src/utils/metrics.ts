@@ -1,25 +1,33 @@
-import type { DerivedMetrics, MetricId } from '../types'
+import type { DerivedMetrics, MetricId, SemanticTone } from '../types'
 
 const BASE_PV = 4.0
 const BASE_TOF = 60
 
-/** Mirrors the original runInstantSimulation() derived-metric math. */
+function safeNumber(value: number, fallback: number): number {
+  return Number.isFinite(value) ? value : fallback
+}
+
+/** Deterministic derived-metric simulation matching the original formula behavior. */
 export function computeDerivedMetrics(
   tofIn: number,
   pvIn: number,
   attenuationIn: number,
 ): DerivedMetrics {
-  const tofPenalty = Math.max(0, tofIn - BASE_TOF) * 0.5
-  const pvPenalty = Math.max(0, BASE_PV - pvIn) * 5
-  const totalPenalty = tofPenalty + pvPenalty + (attenuationIn - 10) * 1.5
+  const tof = Math.max(0, safeNumber(tofIn, BASE_TOF))
+  const pv = Math.max(0, safeNumber(pvIn, BASE_PV))
+  const attenuation = Math.max(0, safeNumber(attenuationIn, 8))
+
+  const tofPenalty = Math.max(0, tof - BASE_TOF) * 0.5
+  const pvPenalty = Math.max(0, BASE_PV - pv) * 5
+  const totalPenalty = tofPenalty + pvPenalty + (attenuation - 10) * 1.5
 
   const impedance = Math.min(Math.max(10 + totalPenalty * 2, 5), 95)
   const depth = Math.max(0, totalPenalty * 0.05)
 
   return {
-    tof: tofIn,
-    pv: pvIn,
-    attenuation: attenuationIn,
+    tof,
+    pv,
+    attenuation,
     impedance,
     chlorine: 0.08,
     ph: 12.0,
@@ -39,58 +47,74 @@ export interface MetricStatusResult {
   statusClass: string
   statusText: string
   valueClass: string
+  tone: SemanticTone
 }
 
-/** Mirrors the original updateMetricStatus() DOM-mutation function as a pure calculation. */
 export function getMetricStatus(
   metricId: MetricId,
   value: number,
   minOptimal: number,
   maxOptimal: number,
 ): MetricStatusResult {
-  let statusClass = 'text-green-600'
-  let statusText = 'Status: Optimal'
+  let tone: SemanticTone = 'success'
+  let statusText = 'Optimal'
 
   if (BAD_HIGH_IDS.has(metricId)) {
     if (value > maxOptimal) {
-      statusClass = 'text-red-600'
+      tone = 'error'
       statusText =
         metricId === 'chlorine'
-          ? 'Risk: High Corrosion'
+          ? 'High corrosion risk'
           : metricId === 'impedance'
-            ? 'Flaw: High Mismatch'
-            : 'Status: High Risk'
+            ? 'High mismatch'
+            : 'High risk'
     } else if (value > minOptimal) {
-      statusClass = 'text-yellow-600'
+      tone = 'warning'
       statusText =
         metricId === 'chlorine'
-          ? 'Risk: Caution'
+          ? 'Caution'
           : metricId === 'impedance'
-            ? 'Flaw: Moderate Mismatch'
-            : 'Status: Caution/Alert'
+            ? 'Moderate mismatch'
+            : 'Caution'
     } else {
       statusText =
         metricId === 'chlorine'
-          ? 'Risk: Negligible'
+          ? 'Negligible risk'
           : metricId === 'impedance'
-            ? 'Flaw: Minimal Mismatch'
-            : 'Status: Optimal'
+            ? 'Minimal mismatch'
+            : 'Optimal'
     }
   } else if (BAD_LOW_IDS.has(metricId)) {
     if (value < minOptimal) {
-      statusClass = 'text-red-600'
-      statusText = metricId === 'ph' ? 'Risk: Carbonation' : 'Rating: Poor Quality'
+      tone = 'error'
+      statusText = metricId === 'ph' ? 'Carbonation risk' : 'Poor quality'
     } else if (value < maxOptimal) {
-      statusClass = 'text-yellow-600'
-      statusText = metricId === 'ph' ? 'Risk: Marginal' : 'Rating: Acceptable'
+      tone = 'warning'
+      statusText = metricId === 'ph' ? 'Marginal' : 'Acceptable'
     } else {
-      statusText = metricId === 'ph' ? 'Risk: High Alkalinity' : 'Rating: Excellent'
+      statusText = metricId === 'ph' ? 'High alkalinity' : 'Excellent'
     }
   }
 
-  if (metricId === 'temp') statusText = 'Trend: Stable'
+  if (metricId === 'temp') {
+    tone = 'neutral'
+    statusText = 'Stable'
+  }
 
-  return { statusClass, statusText, valueClass: statusClass.replace('-600', '-700') }
+  const classByTone: Record<SemanticTone, string> = {
+    success: 'text-status-success',
+    warning: 'text-status-warning',
+    error: 'text-status-error',
+    info: 'text-status-info',
+    neutral: 'text-fg-secondary',
+  }
+
+  return {
+    tone,
+    statusClass: classByTone[tone],
+    statusText,
+    valueClass: 'text-fg',
+  }
 }
 
 export interface MetricCardConfig {
@@ -99,20 +123,16 @@ export interface MetricCardConfig {
   unit: string
   minOptimal: number
   maxOptimal: number
+  thresholdHint: string
 }
 
 export const metricCardConfigs: MetricCardConfig[] = [
-  { id: 'tof', label: 'Time of Flight (TOF)', unit: ' μs', minOptimal: 80, maxOptimal: 120 },
-  { id: 'pv', label: 'Pulse Velocity (PV)', unit: ' km/s', minOptimal: 3.8, maxOptimal: 4.5 },
-  { id: 'attenuation', label: 'Signal Attenuation', unit: ' dB', minOptimal: 10, maxOptimal: 18 },
-  {
-    id: 'impedance',
-    label: 'Acoustic Impedance Mismatch',
-    unit: '%',
-    minOptimal: 10,
-    maxOptimal: 50,
-  },
-  { id: 'chlorine', label: 'Chlorine Ion Conc.', unit: '%', minOptimal: 0.1, maxOptimal: 0.4 },
-  { id: 'ph', label: 'Concrete pH Level', unit: '', minOptimal: 9.5, maxOptimal: 11.5 },
-  { id: 'depth', label: 'Crack Depth Estimate', unit: ' mm', minOptimal: 0.5, maxOptimal: 2.0 },
+  { id: 'tof', label: 'Time of Flight (TOF)', unit: ' μs', minOptimal: 80, maxOptimal: 120, thresholdHint: 'Optimal ≤ 80 μs' },
+  { id: 'pv', label: 'Pulse Velocity (PV)', unit: ' km/s', minOptimal: 3.8, maxOptimal: 4.5, thresholdHint: 'Optimal ≥ 4.5 km/s' },
+  { id: 'attenuation', label: 'Signal Attenuation', unit: ' dB', minOptimal: 10, maxOptimal: 18, thresholdHint: 'Optimal ≤ 10 dB' },
+  { id: 'impedance', label: 'Impedance Mismatch', unit: '%', minOptimal: 10, maxOptimal: 50, thresholdHint: 'Optimal ≤ 10%' },
+  { id: 'chlorine', label: 'Chlorine Ion Conc.', unit: '%', minOptimal: 0.1, maxOptimal: 0.4, thresholdHint: 'Optimal ≤ 0.1%' },
+  { id: 'ph', label: 'Concrete pH Level', unit: '', minOptimal: 9.5, maxOptimal: 11.5, thresholdHint: 'Optimal ≥ 11.5' },
+  { id: 'depth', label: 'Est. Crack Depth', unit: ' mm', minOptimal: 0.5, maxOptimal: 2.0, thresholdHint: 'Optimal ≤ 0.5 mm' },
+  { id: 'temp', label: 'Ambient Temp.', unit: ' °C', minOptimal: 10, maxOptimal: 35, thresholdHint: 'Reference baseline' },
 ]

@@ -42,8 +42,6 @@ export function useCoverageMap() {
   const derived = computeCoverageDerived(sensorDistance, crackPosition, crackSize)
   const paramsKey = `${crackSize}|${sensorDistance}|${crackPosition}`
 
-  // Only holds the animation's "Analysis Complete" message; it is naturally treated as
-  // stale (and the base ALERT/HEALTHY status shows instead) once any parameter changes.
   const [completion, setCompletion] = useState<CompletionState | null>(null)
   const statusText = completion && completion.key === paramsKey ? completion.message : derived.statusText
 
@@ -54,15 +52,12 @@ export function useCoverageMap() {
     }
   }, [])
 
-  // Redraw the static frame whenever the shared parameters change (mirrors the sliders'
-  // oninput handlers, which call draw3DCoverage() with no animation progress).
   useEffect(() => {
     if (canvasRef.current) {
       draw3DCoverage(canvasRef.current, sensorDistance, crackPosition, crackSize, 0)
     }
   }, [crackSize, sensorDistance, crackPosition])
 
-  // A scenario load stops any in-flight animation (mirrors loadCoverageScenario()).
   useEffect(() => {
     if (scenarioVersion === 0) return
     stopAnimation()
@@ -72,45 +67,56 @@ export function useCoverageMap() {
 
   const startAnimation = useCallback(() => {
     stopAnimation()
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+    const distanceCm = sensorDistanceRef.current
+    const position = crackPositionRef.current
+    const size = crackSizeRef.current
+    const crackFound = position > 0 && position < distanceCm && size > 0.5
+    const detourMultiplier = crackFound ? 1.15 : 1.0
+    const endProgress = distanceCm * detourMultiplier * 5
+
+    if (prefersReduced && canvasRef.current) {
+      const result = draw3DCoverage(canvasRef.current, distanceCm, position, size, endProgress)
+      if (result.finalMessage) {
+        setCompletion({ key: `${size}|${distanceCm}|${position}`, message: result.finalMessage })
+        showNotification(result.finalMessage)
+      }
+      return
+    }
+
     progressRef.current = 0
-    showNotification('Starting real-time wave propagation simulation...')
+    showNotification('Running wave propagation simulation.')
 
     if (canvasRef.current) {
-      draw3DCoverage(
-        canvasRef.current,
-        sensorDistanceRef.current,
-        crackPositionRef.current,
-        crackSizeRef.current,
-        0,
-      )
+      draw3DCoverage(canvasRef.current, distanceCm, position, size, 0)
     }
 
     const tick = () => {
-      progressRef.current += 1
+      progressRef.current += 2.2
 
-      const distanceCm = sensorDistanceRef.current
-      const position = crackPositionRef.current
-      const size = crackSizeRef.current
-      const detourMultiplier = size > 0.5 ? 1.15 : 1.0
-      const maxCm = distanceCm * detourMultiplier
+      const curDist = sensorDistanceRef.current
+      const curPos = crackPositionRef.current
+      const curSize = crackSizeRef.current
+      const curFound = curPos > 0 && curPos < curDist && curSize > 0.5
+      const maxProgress = curDist * (curFound ? 1.15 : 1.0) * 5
 
-      if (progressRef.current > 500) {
+      if (progressRef.current >= maxProgress) {
+        if (canvasRef.current) {
+          const result = draw3DCoverage(canvasRef.current, curDist, curPos, curSize, maxProgress)
+          if (result.finalMessage) {
+            setCompletion({ key: `${curSize}|${curDist}|${curPos}`, message: result.finalMessage })
+            showNotification(result.finalMessage)
+          }
+        }
         stopAnimation()
-        return
-      }
-
-      if (progressRef.current > maxCm * 5) {
-        progressRef.current = maxCm * 5
-        stopAnimation()
-        showNotification('Wave received by the receiver (R). Analysis Complete.')
         return
       }
 
       if (canvasRef.current) {
-        const result = draw3DCoverage(canvasRef.current, distanceCm, position, size, progressRef.current)
-        if (result.finalMessage) {
-          setCompletion({ key: `${size}|${distanceCm}|${position}`, message: result.finalMessage })
-        }
+        draw3DCoverage(canvasRef.current, curDist, curPos, curSize, progressRef.current)
       }
 
       animationFrameRef.current = requestAnimationFrame(tick)

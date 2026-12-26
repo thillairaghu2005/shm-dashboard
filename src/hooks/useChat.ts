@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { ChatMessage } from '../types'
 import { generateAIResponse } from '../utils/chat'
 
@@ -9,7 +9,7 @@ const initialMessages: ChatMessage[] = [
     id: nextId++,
     role: 'ai',
     content:
-      "Hello! I'm your Structural Health Monitoring Companion. How can I assist you with ultrasonic readings or NDT today?",
+      'Hello. I am the local SHM reference assistant. Ask about ultrasonic Time of Flight (TOF), Pulse Velocity (PV), attenuation, cracks, voids, or GPR.',
   },
 ]
 
@@ -18,11 +18,19 @@ export function useChat() {
   const [input, setInput] = useState('')
   const [disabled, setDisabled] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const timeoutRef = useRef<number | null>(null)
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    const query = input.trim()
-    if (!query) return
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current)
+      }
+    }
+  }, [])
+
+  const submitQuery = (raw: string) => {
+    const query = raw.trim()
+    if (!query || disabled) return
 
     const userMessageId = nextId++
     const loadingMessageId = nextId++
@@ -30,20 +38,30 @@ export function useChat() {
     setMessages((prev) => [
       ...prev,
       { id: userMessageId, role: 'user', content: query },
-      { id: loadingMessageId, role: 'ai', content: '...', loading: true },
+      { id: loadingMessageId, role: 'ai', content: 'Analyzing query...', loading: true },
     ])
     setInput('')
     setDisabled(true)
 
-    window.setTimeout(() => {
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current)
+    }
+
+    timeoutRef.current = window.setTimeout(() => {
       const aiResponse = generateAIResponse(query)
       setMessages((prev) =>
         prev.map((m) => (m.id === loadingMessageId ? { id: m.id, role: 'ai', content: aiResponse } : m)),
       )
       setDisabled(false)
+      timeoutRef.current = null
       inputRef.current?.focus()
-    }, 1500)
+    }, 650)
   }
 
-  return { messages, input, setInput, disabled, handleSubmit, inputRef }
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    submitQuery(input)
+  }
+
+  return { messages, input, setInput, disabled, handleSubmit, submitQuery, inputRef }
 }

@@ -9,31 +9,46 @@ export function LibraryView() {
   const { category, selectCategory, showDocs, displayDocumentation, docsRef, content } = useLibrary()
 
   return (
-    <div id="view-library" className={`app-view space-y-8${activeView === 'library' ? ' active' : ''}`}>
-      <ViewHeader title="NDT Research & Case Studies Library" viewId="library" />
-      <p className="text-gray-600 max-w-3xl text-left">
-        Explore categorized modules covering the core technologies and research behind this project.
-        This library contains the full theoretical foundation.
-      </p>
+    <div id="view-library" className={`app-view flex flex-col gap-8${activeView === 'library' ? ' active' : ''}`}>
+      <ViewHeader
+        title="NDT Research & Reference Library"
+        description="Structured modules detailing ultrasonic pulse velocity principles, wavelet scalogram classification, and concrete degradation mechanisms."
+        viewId="library"
+      />
 
-      <div className="max-w-4xl mx-auto">
+      <div className="flex flex-col gap-6 max-w-4xl">
         <LibraryTabs category={category} onSelect={selectCategory} />
 
-        <div className="neumorphic-card p-8 rounded-3xl space-y-4">
-          <h3 id="library-title" className="text-2xl font-semibold text-gray-800">
-            {content.title}
-          </h3>
-          <p id="library-description" className="text-gray-600 text-left">
-            {content.description}
-          </p>
-          <ul id="library-list" className="list-disc pl-5 text-gray-700 space-y-1 text-xs text-left">
+        <div
+          role="tabpanel"
+          id={`panel-${category}`}
+          aria-labelledby={`tab-${category}`}
+          className="shm-panel p-6 flex flex-col gap-5"
+        >
+          <div className="flex flex-col gap-2">
+            <h2 id="library-title" className="text-xl font-semibold text-fg">
+              {content.title}
+            </h2>
+            <p id="library-description" className="text-sm sm:text-[0.9375rem] text-fg-secondary leading-relaxed">
+              {content.description}
+            </p>
+          </div>
+
+          <ul id="library-list" className="list-disc pl-5 text-sm text-fg-secondary flex flex-col gap-1.5">
             {content.modules.map((module) => (
               <li key={module}>{module}</li>
             ))}
           </ul>
-          <button onClick={displayDocumentation} className="neumorphic-cta px-6 py-2 text-sm font-semibold rounded-xl">
-            View Detailed Documentation
-          </button>
+
+          <div>
+            <button
+              type="button"
+              onClick={displayDocumentation}
+              className="shm-btn-primary px-4 py-2 text-sm"
+            >
+              {showDocs ? 'Documentation open below' : 'View Detailed Documentation'}
+            </button>
+          </div>
         </div>
 
         <DocumentationPane content={content} visible={showDocs} paneRef={docsRef} />

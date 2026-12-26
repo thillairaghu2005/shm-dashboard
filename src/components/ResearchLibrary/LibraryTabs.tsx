@@ -14,18 +14,23 @@ interface LibraryTabsProps {
 
 export function LibraryTabs({ category, onSelect }: LibraryTabsProps) {
   return (
-    <div className="flex flex-wrap justify-center space-x-4 mb-8">
+    <div role="tablist" aria-label="Research library categories" className="flex flex-wrap gap-2">
       {tabs.map((tab) => {
         const isActive = category === tab.value
         const Icon = tab.icon
         return (
           <button
+            type="button"
             key={tab.value}
             id={tab.id}
-            className={`filter-tab neumorphic-button${isActive ? ' active neumorphic-pressed' : ''}`}
+            role="tab"
+            aria-selected={isActive}
+            aria-controls={`panel-${tab.value}`}
+            className={`shm-tab${isActive ? ' active' : ''}`}
             onClick={() => onSelect(tab.value)}
           >
-            <Icon className="w-4 h-4 mr-2 inline-block" /> {tab.label}
+            <Icon className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>{tab.label}</span>
           </button>
         )
       })}

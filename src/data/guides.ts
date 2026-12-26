@@ -2,21 +2,21 @@ import type { ViewId } from '../types'
 
 export const guides: Record<ViewId, string> = {
   dashboard:
-    "This is the main overview. The 'Explore Now' button takes you directly to the Live Data to start monitoring. Use the sidebar to navigate the full suite of NDT tools.",
+    'System overview showing live simulated NDT baselines and module shortcuts. Use "Open Live NDT Data" or the sidebar to inspect sensor metrics, waveforms, coverage paths, risk scoring, and documentation.',
   metrics:
-    "LIVE NDT DATA: This section simulates real-time sensor readings. Input values in the form to see instantaneous status assessments. Look for 'red' statuses which indicate high risk. Use the input fields to simulate a reading.",
+    'Simulates real-time ultrasonic and chemical sensor readings. Enter Time of Flight (TOF), Pulse Velocity (PV), and Signal Attenuation values, then run a simulation to update status assessments across the dashboard and risk analyzer.',
   'wave-analyzer':
-    'WAVE ANALYZER: Manipulate the sliders (Crack Size, Frequency, Dampening) to visualize their effect on the Time-Domain Waveform and Frequency Spectrum. This helps understand wave physics.',
+    'Adjust Crack Size, Transducer Frequency, and Material Dampening to inspect how internal discontinuities delay the time-domain P-wave arrival and attenuate high-frequency FFT components.',
   'coverage-map':
-    "COVERAGE MAP: Visualize the wave path in 3D. Choose a **Structural Scenario** to load preset crack conditions. Click 'Run Wave Animation' to see how the wave is forced into a longer, detoured path.",
+    'Visualizes direct versus detour ultrasonic wave paths across a concrete section. Choose a structural scenario to load preset parameters and run the wave propagation simulation.',
   'risk-planner':
-    'RISK & PLANNER: Use the **Analyze Structural Risk** form to combine NDT data (TOF, PV) with material chemistry (Chlorine, pH) to generate an AI-powered risk score and estimated crack depth. Then, use the **Maintenance Plan** section to generate recommended actions based on the risk level.',
+    'Combine ultrasonic measurements (TOF, PV, attenuation) with material chemistry (chlorine, pH, cover depth) to estimate structural risk and crack depth, then generate a prioritized 30-day maintenance plan.',
   'ai-diagnosis':
-    'AI DIAGNOSTICS: In Section 1, select a **Signal Anomaly** to receive an immediate AI-generated cause and mitigation plan. Section 2 simulates the conversion of raw data into a Scalogram image, which is the input for the CNN crack classification model.',
+    'Select an observed signal anomaly for a rule-based cause and mitigation plan, or switch waveform states in the Scalogram Simulator to inspect simulated wavelet energy distributions.',
   optimization:
-    'INSPECTION EFFICIENCY: Allocate your 100% inspection budget across Sensor Density, AI Processing, and Manual Verification. Click **Calculate Detection Accuracy** to see the simulated impact of your resource allocation against the optimal split (50:30:20).',
+    'Allocate a 100% inspection budget across Sensor Density, AI Processing, and Manual Verification. Compare your split against the 50:30:20 reference target for microcrack detection efficiency.',
   library:
-    'RESEARCH LIBRARY: Explore categorized documentation on Ultrasonic Testing, AI/ML, and Material Science. Use the tabs to filter content and click **View Detailed Documentation** for the full technical papers.',
+    'Reference documentation covering ultrasonic pulse velocity testing, wavelet scalogram classification, and concrete degradation mechanisms. Select a category tab and open detailed overview notes.',
   chatbot:
-    'EXPERT CHAT: Ask the AI Assistant specific, technical questions about concrete NDT, ultrasonic principles, or sensor setup. The AI is trained on the full project documentation.',
+    'Rule-based Q&A assistant covering TOF, pulse velocity, crack detection, and ground-penetrating radar (GPR). Ask a concise question or pick a suggested topic below the transcript.',
 }

@@ -11,24 +11,28 @@ interface DiagnosisFormProps {
 
 export function DiagnosisForm({ symptom, setSymptom, onRun, pressed }: DiagnosisFormProps) {
   return (
-    <div className="neumorphic-card p-8 space-y-6">
-      <h4 className="text-2xl font-semibold text-gray-700 mb-4">Select Wave Anomaly</h4>
-      <label htmlFor="symptom-select" className="block text-sm font-medium mb-1">
-        Observed Signal Issue:
-      </label>
-      <select
-        id="symptom-select"
-        className="neumorphic-input cursor-pointer"
-        value={symptom}
-        onChange={(e) => setSymptom(e.target.value as SymptomKey)}
-      >
-        <SelectOptions options={symptomOptions} />
-      </select>
+    <div className="shm-panel p-6 flex flex-col gap-4">
+      <h3 className="text-base font-semibold text-fg">Select wave anomaly</h3>
+
+      <div>
+        <label htmlFor="symptom-select" className="shm-label">
+          Observed signal issue
+        </label>
+        <select
+          id="symptom-select"
+          className="shm-input cursor-pointer"
+          value={symptom}
+          onChange={(e) => setSymptom(e.target.value as SymptomKey)}
+        >
+          <SelectOptions options={symptomOptions} />
+        </select>
+      </div>
 
       <button
+        type="button"
         onClick={onRun}
         id="diagnosis-btn"
-        className={`w-full mt-6 py-3 font-bold text-lg neumorphic-cta${pressed ? ' neumorphic-pressed' : ''}`}
+        className={`shm-btn-primary w-full py-2.5 text-sm mt-1${pressed ? ' scale-[0.99]' : ''}`}
       >
         Run AI Signal Analysis
       </button>

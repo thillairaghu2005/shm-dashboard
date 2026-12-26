@@ -1,4 +1,4 @@
-import type { RiskLevel, StructureType } from '../types'
+import type { RiskLevel, SemanticTone, StructureType } from '../types'
 
 export const structPlans: Record<StructureType, Record<RiskLevel, string>> = {
   pillar: {
@@ -29,32 +29,39 @@ export const structPlans: Record<StructureType, Record<RiskLevel, string>> = {
 
 export const planTasks: Record<RiskLevel, string[]> = {
   low: [
-    '1. Document NDT readings in the central database.',
-    '2. Recalibrate sensors (annual procedure).',
-    '3. Perform visual inspection for new surface defects.',
+    'Document NDT readings in the central inspection log.',
+    'Recalibrate ultrasonic transducers during the annual cycle.',
+    'Perform visual inspection for emerging surface defects.',
   ],
   moderate: [
-    '1. Increase ultrasonic testing frequency (monthly).',
-    '2. Conduct core sampling for compressive strength check.',
-    '3. Prepare budget for non-critical epoxy injection.',
+    'Increase ultrasonic testing frequency to monthly intervals.',
+    'Conduct core sampling for compressive strength verification.',
+    'Prepare budget for non-critical epoxy injection.',
   ],
   high: [
-    '1. IMMEDIATE GPR scanning to confirm crack depth/void location.',
-    '2. Schedule epoxy injection or crack stitching in the next 30 days.',
-    '3. Review structural calculations for current load limits.',
+    'Schedule GPR scanning to confirm crack depth and void boundaries.',
+    'Plan epoxy injection or crack stitching within 30 days.',
+    'Review structural load calculations against current capacity.',
   ],
   critical: [
-    '1. IMMEDIATE load diversion/element isolation.',
-    '2. Conduct full structural investigation and load testing.',
-    '3. Initiate design process for partial or full replacement.',
+    'Initiate immediate load diversion or element isolation.',
+    'Commission full structural investigation and load testing.',
+    'Begin engineering design for partial or full replacement.',
   ],
 }
 
 export const priorityColorClass: Record<RiskLevel, string> = {
-  critical: 'text-red-700',
-  high: 'text-orange-700',
-  moderate: 'text-yellow-700',
-  low: 'text-blue-700',
+  critical: 'text-status-error',
+  high: 'text-status-error',
+  moderate: 'text-status-warning',
+  low: 'text-status-success',
+}
+
+export const priorityTone: Record<RiskLevel, SemanticTone> = {
+  critical: 'error',
+  high: 'error',
+  moderate: 'warning',
+  low: 'success',
 }
 
 export const structureOptions: { value: StructureType; label: string }[] = [

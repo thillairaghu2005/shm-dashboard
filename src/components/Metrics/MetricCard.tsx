@@ -1,6 +1,17 @@
-import { Clock, Droplet, FlaskConical, Gauge, Maximize2, Scan, ZapOff, type LucideIcon } from 'lucide-react'
+import {
+  Clock,
+  Droplet,
+  FlaskConical,
+  Gauge,
+  Maximize2,
+  Scan,
+  Thermometer,
+  ZapOff,
+  type LucideIcon,
+} from 'lucide-react'
 import type { MetricId } from '../../types'
 import type { MetricStatusResult } from '../../utils/metrics'
+import { StatusBadge } from '../Shared/StatusBadge'
 
 const metricIcons: Record<MetricId, LucideIcon> = {
   tof: Clock,
@@ -10,7 +21,7 @@ const metricIcons: Record<MetricId, LucideIcon> = {
   chlorine: Droplet,
   ph: FlaskConical,
   depth: Maximize2,
-  temp: Clock,
+  temp: Thermometer,
 }
 
 interface MetricCardProps {
@@ -18,23 +29,33 @@ interface MetricCardProps {
   label: string
   unit: string
   value: number
+  thresholdHint: string
   status: MetricStatusResult
 }
 
-export function MetricCard({ id, label, unit, value, status }: MetricCardProps) {
+export function MetricCard({ id, label, unit, value, thresholdHint, status }: MetricCardProps) {
   const Icon = metricIcons[id]
 
   return (
-    <div id={`card-${id}`} className="neumorphic-card p-3 rounded-xl space-y-2">
-      <Icon className="w-8 h-8 mx-auto metric-icon" />
-      <p className="text-sm font-medium text-gray-500">{label}</p>
-      <p id={`metric-${id}`} className={`text-xl font-bold ${status.valueClass}`}>
+    <article id={`card-${id}`} className="shm-panel p-5 flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-secondary text-xs font-medium text-fg-muted">{label}</span>
+        <Icon className="w-4 h-4 text-fg-muted shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      </div>
+
+      <p id={`metric-${id}`} className={`text-2xl font-semibold tracking-tight tabular-nums ${status.valueClass}`}>
         {value}
         {unit}
       </p>
-      <p id={`status-${id}`} className={`text-xs ${status.statusClass}`}>
-        {status.statusText}
-      </p>
-    </div>
+
+      <div className="flex items-center justify-between gap-2 pt-0.5">
+        <span id={`status-${id}`}>
+          <StatusBadge tone={status.tone}>{status.statusText}</StatusBadge>
+        </span>
+        <span className="font-secondary text-[0.6875rem] text-fg-muted tabular-nums">
+          {thresholdHint}
+        </span>
+      </div>
+    </article>
   )
 }

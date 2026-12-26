@@ -8,21 +8,24 @@ export const signalTypeOptions: { value: SignalType; label: string }[] = [
 
 export const scalogramResults: Record<SignalType, ScalogramResult> = {
   healthy: {
-    prediction: 'Condition: HEALTHY CONCRETE',
+    prediction: 'Healthy Concrete',
     confidence: 98.5,
-    colorClass: 'text-green-600',
-    visualText: 'Clean, focused wave energy map.',
+    colorClass: 'text-status-success',
+    tone: 'success',
+    visualText: 'Focused, continuous energy band along the direct carrier frequency.',
   },
   microcrack: {
-    prediction: 'Condition: MICROCRACK DETECTED',
+    prediction: 'Microcrack Detected',
     confidence: 87.2,
-    colorClass: 'text-yellow-600',
-    visualText: 'Scattered, delayed high-frequency components.',
+    colorClass: 'text-status-warning',
+    tone: 'warning',
+    visualText: 'Delayed energy arrival with scattered high-frequency sidebands.',
   },
   severe: {
-    prediction: 'Condition: SEVERE FLAW/VOID',
+    prediction: 'Severe Flaw / Void',
     confidence: 94.1,
-    colorClass: 'text-red-600',
-    visualText: 'Major signal loss and energy scattering.',
+    colorClass: 'text-status-error',
+    tone: 'error',
+    visualText: 'Pronounced signal attenuation and fragmented energy distribution.',
   },
 }

@@ -5,7 +5,9 @@ export interface CoverageDerived {
   statusText: string
 }
 
-/** Mirrors the TOF math and status text at the top of the original draw3DCoverage(). */
+const CANVAS_FONT = "11px 'Inter Tight Variable', 'Inter Tight', sans-serif"
+const CANVAS_FONT_BOLD = "600 11px 'Inter Tight Variable', 'Inter Tight', sans-serif"
+
 export function computeCoverageDerived(
   distanceCm: number,
   crackPositionCm: number,
@@ -20,13 +22,29 @@ export function computeCoverageDerived(
   const crackFound = crackPositionCm > 0 && crackPositionCm < distanceCm && crackSize > 0.5
 
   const statusText = crackFound
-    ? `ALERT: Crack forces ${((detourPathTOF / directPathTOF) * 100 - 100).toFixed(1)}% longer path.`
-    : `HEALTHY: Direct path clear.`
+    ? `Flaw forces ${((detourPathTOF / directPathTOF) * 100 - 100).toFixed(1)}% longer wave path.`
+    : 'Direct transmission path clear.'
 
   return { directPathTOF, detourPathTOF, crackFound, statusText }
 }
 
-/** Mirrors the original draw3DCoverage() canvas rendering. Returns a completion message on the final animation frame. */
+function setupHiDpiCanvas(
+  canvas: HTMLCanvasElement,
+  logicalWidth: number,
+  logicalHeight: number,
+): CanvasRenderingContext2D | null {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  if (canvas.width !== logicalWidth * dpr || canvas.height !== logicalHeight * dpr) {
+    canvas.width = logicalWidth * dpr
+    canvas.height = logicalHeight * dpr
+  }
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, logicalWidth, logicalHeight)
+  return ctx
+}
+
 export function draw3DCoverage(
   canvas: HTMLCanvasElement,
   distanceCm: number,
@@ -34,21 +52,21 @@ export function draw3DCoverage(
   crackSize: number,
   animationProgress: number,
 ): { finalMessage: string | null } {
-  const ctx = canvas.getContext('2d')
+  const W = 640
+  const H = 300
+  const ctx = setupHiDpiCanvas(canvas, W, H)
   if (!ctx) return { finalMessage: null }
-  const W = canvas.width
-  const H = canvas.height
-  ctx.clearRect(0, 0, W, H)
 
   const maxDistance = 80
-  const scale = (W - 100) / maxDistance
-  const paddingX = 50
-  const blockHeight = 150
-  const perspectiveOffset = 15
+  const paddingX = 64
+  const scale = (W - paddingX * 2) / maxDistance
+  const blockHeight = 148
+  const perspectiveOffset = 18
 
   const startX = paddingX
-  const startY = H - 50
-  const endX = startX + distanceCm * scale
+  const startY = H - 56
+  const blockWidth = Math.max(distanceCm * scale, 60)
+  const endX = startX + blockWidth
   const sensorY = startY - blockHeight / 2
 
   const { directPathTOF, detourPathTOF, crackFound } = computeCoverageDerived(
@@ -57,91 +75,124 @@ export function draw3DCoverage(
     crackSize,
   )
 
-  const context = ctx
-
-  function drawBlockFace(fillColor: string, strokeColor: string) {
-    context.fillStyle = fillColor
-    context.strokeStyle = strokeColor
-    context.lineWidth = 1.5
-    context.fillRect(startX, startY - blockHeight, distanceCm * scale, blockHeight)
-
-    context.fillStyle = '#c5c8cf'
-    context.beginPath()
-    context.moveTo(startX, startY - blockHeight)
-    context.lineTo(startX + perspectiveOffset, startY - blockHeight - perspectiveOffset)
-    context.lineTo(endX + perspectiveOffset, startY - blockHeight - perspectiveOffset)
-    context.lineTo(endX, startY - blockHeight)
-    context.closePath()
-    context.fill()
-    context.stroke()
-
-    context.fillStyle = '#96999e'
-    context.beginPath()
-    context.moveTo(endX, startY - blockHeight)
-    context.lineTo(endX + perspectiveOffset, startY - blockHeight - perspectiveOffset)
-    context.lineTo(endX + perspectiveOffset, startY - perspectiveOffset)
-    context.lineTo(endX, startY)
-    context.closePath()
-    context.fill()
-    context.stroke()
-
-    context.strokeRect(startX, startY - blockHeight, distanceCm * scale, blockHeight)
+  // Subtle background grid
+  ctx.strokeStyle = '#edf1f5'
+  ctx.lineWidth = 1
+  for (let gx = 40; gx < W; gx += 40) {
+    ctx.beginPath()
+    ctx.moveTo(gx, 0)
+    ctx.lineTo(gx, H)
+    ctx.stroke()
   }
 
-  drawBlockFace('#a6a9ad', '#808080')
+  // Isometric concrete block (front, top, side faces)
+  ctx.fillStyle = '#dde3ea'
+  ctx.strokeStyle = '#94a3b8'
+  ctx.lineWidth = 1.25
+  ctx.fillRect(startX, startY - blockHeight, blockWidth, blockHeight)
 
-  ctx.strokeStyle = '#cc3333'
-  ctx.lineWidth = 2
-  const rebarYTopFront = startY - blockHeight + 20
-  const rebarYBottomFront = startY - 20
-
+  // Top face
+  ctx.fillStyle = '#e8edf2'
   ctx.beginPath()
-  ctx.moveTo(startX + 10, rebarYTopFront)
-  ctx.lineTo(endX - 10, rebarYTopFront)
-  ctx.moveTo(startX + 10, rebarYBottomFront)
-  ctx.lineTo(endX - 10, rebarYBottomFront)
+  ctx.moveTo(startX, startY - blockHeight)
+  ctx.lineTo(startX + perspectiveOffset, startY - blockHeight - perspectiveOffset)
+  ctx.lineTo(endX + perspectiveOffset, startY - blockHeight - perspectiveOffset)
+  ctx.lineTo(endX, startY - blockHeight)
+  ctx.closePath()
+  ctx.fill()
   ctx.stroke()
 
-  for (let i = 0; i < 5; i++) {
-    const stirrupX = startX + 50 + i * ((distanceCm * scale) / 5)
+  // Right side face
+  ctx.fillStyle = '#cfd7e0'
+  ctx.beginPath()
+  ctx.moveTo(endX, startY - blockHeight)
+  ctx.lineTo(endX + perspectiveOffset, startY - blockHeight - perspectiveOffset)
+  ctx.lineTo(endX + perspectiveOffset, startY - perspectiveOffset)
+  ctx.lineTo(endX, startY)
+  ctx.closePath()
+  ctx.fill()
+  ctx.stroke()
+
+  ctx.strokeRect(startX, startY - blockHeight, blockWidth, blockHeight)
+
+  // Internal reinforcing bars (muted steel slate)
+  ctx.strokeStyle = '#94a3b8'
+  ctx.lineWidth = 1.5
+  const rebarYTop = startY - blockHeight + 22
+  const rebarYBottom = startY - 22
+  ctx.beginPath()
+  ctx.moveTo(startX + 10, rebarYTop)
+  ctx.lineTo(endX - 10, rebarYTop)
+  ctx.moveTo(startX + 10, rebarYBottom)
+  ctx.lineTo(endX - 10, rebarYBottom)
+  ctx.stroke()
+
+  const stirrupCount = Math.max(2, Math.floor(blockWidth / 64))
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)'
+  ctx.lineWidth = 1
+  for (let i = 1; i < stirrupCount; i++) {
+    const sx = startX + (blockWidth / stirrupCount) * i
     ctx.beginPath()
-    ctx.moveTo(stirrupX, rebarYTopFront)
-    ctx.lineTo(stirrupX, rebarYBottomFront)
+    ctx.moveTo(sx, rebarYTop)
+    ctx.lineTo(sx, rebarYBottom)
     ctx.stroke()
   }
 
-  const crackX = startX + crackPositionCm * scale
+  // Dimension bar below concrete block
+  ctx.strokeStyle = '#64748b'
+  ctx.lineWidth = 1
+  const dimY = startY + 24
+  ctx.beginPath()
+  ctx.moveTo(startX, dimY)
+  ctx.lineTo(endX, dimY)
+  ctx.moveTo(startX, dimY - 4)
+  ctx.lineTo(startX, dimY + 4)
+  ctx.moveTo(endX, dimY - 4)
+  ctx.lineTo(endX, dimY + 4)
+  ctx.stroke()
+  ctx.fillStyle = '#475569'
+  ctx.font = CANVAS_FONT
+  ctx.textAlign = 'center'
+  ctx.fillText(`Path distance: ${distanceCm} cm`, (startX + endX) / 2, dimY + 16)
+
+  // Flaw & detour path
+  const clampedRatio = distanceCm > 0 ? Math.max(0.08, Math.min(0.92, crackPositionCm / distanceCm)) : 0.5
+  const crackX = startX + blockWidth * clampedRatio
+
   if (crackFound) {
-    ctx.strokeStyle = '#000000'
-    ctx.lineWidth = 3
+    ctx.strokeStyle = '#111827'
+    ctx.lineWidth = 2.75
     ctx.beginPath()
-    ctx.moveTo(crackX, sensorY - 30)
-    ctx.lineTo(crackX, sensorY + 30)
+    ctx.moveTo(crackX, sensorY - 28)
+    ctx.lineTo(crackX, sensorY + 28)
     ctx.stroke()
 
-    ctx.fillStyle = '#000000'
-    ctx.font = '12px Inter'
-    ctx.fillText(`Flaw: ${crackSize.toFixed(1)}mm`, crackX - 25, sensorY - 40)
+    ctx.fillStyle = '#111827'
+    ctx.font = CANVAS_FONT_BOLD
+    ctx.textAlign = 'center'
+    ctx.fillText(`Flaw ${crackSize.toFixed(1)} mm`, crackX, sensorY - 46)
 
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)'
-    ctx.lineWidth = 2
-    ctx.setLineDash([6, 4])
+    // Detour path curve
+    ctx.strokeStyle = '#b45309'
+    ctx.lineWidth = 1.75
+    ctx.setLineDash([5, 4])
     ctx.beginPath()
     ctx.moveTo(startX, sensorY)
-    ctx.quadraticCurveTo(crackX, sensorY - 40, endX, sensorY)
+    ctx.quadraticCurveTo(crackX, sensorY - 42, endX, sensorY)
     ctx.stroke()
     ctx.setLineDash([])
   }
 
-  ctx.strokeStyle = crackFound ? 'rgba(55, 65, 81, 0.4)' : '#10b981'
-  ctx.lineWidth = 2
+  // Direct path
+  ctx.strokeStyle = crackFound ? 'rgba(100, 116, 139, 0.45)' : '#15803d'
+  ctx.lineWidth = 1.75
   ctx.beginPath()
   ctx.moveTo(startX, sensorY)
   ctx.lineTo(endX, sensorY)
   ctx.stroke()
 
+  // Functional wave propagation animation (user-triggered)
   let finalMessage: string | null = null
-
   if (animationProgress > 0) {
     const detourMultiplier = crackFound ? 1.15 : 1.0
     const normalizedProgress = animationProgress / (distanceCm * detourMultiplier * 5)
@@ -150,9 +201,8 @@ export function draw3DCoverage(
     let waveCenter: { x: number; y: number }
     if (crackFound) {
       const P0 = { x: startX, y: sensorY }
-      const P1 = { x: crackX, y: sensorY - 40 }
+      const P1 = { x: crackX, y: sensorY - 42 }
       const P2 = { x: endX, y: sensorY }
-
       waveCenter = {
         x: Math.pow(1 - t, 2) * P0.x + 2 * (1 - t) * t * P1.x + Math.pow(t, 2) * P2.x,
         y: Math.pow(1 - t, 2) * P0.y + 2 * (1 - t) * t * P1.y + Math.pow(t, 2) * P2.y,
@@ -161,61 +211,46 @@ export function draw3DCoverage(
       waveCenter = { x: startX + (endX - startX) * t, y: sensorY }
     }
 
-    for (let i = 0; i < 4; i++) {
-      const ringOffset = (animationProgress * 0.15) % 100
-      const ringRadius = 10 + ringOffset + i * 20
-
-      const opacityFactor = Math.max(0, 1.0 - ringRadius / (W * 0.8))
-      const color = crackFound
-        ? `rgba(255, 0, 0, ${opacityFactor * 0.8})`
-        : `rgba(0, 150, 0, ${opacityFactor * 0.8})`
-
-      ctx.strokeStyle = color
-      ctx.lineWidth = 1 + opacityFactor * 2
-      ctx.beginPath()
-      ctx.arc(startX, sensorY, ringRadius * (distanceCm / maxDistance), 0, Math.PI * 2)
-      ctx.stroke()
-    }
-
-    const pulse = Math.sin(animationProgress * 0.2)
-    const waveRadius = 10 + pulse * 4
-    const waveColor = crackFound ? '#ef4444' : '#10b981'
+    const waveColor = crackFound ? '#b91c1c' : '#15803d'
+    ctx.strokeStyle = crackFound ? 'rgba(185, 28, 28, 0.25)' : 'rgba(21, 128, 61, 0.25)'
+    ctx.lineWidth = 1.25
+    const ringRadius = 12 + (animationProgress * 0.6) % Math.max(40, blockWidth * 0.6)
+    ctx.beginPath()
+    ctx.arc(startX, sensorY, ringRadius, -Math.PI / 2, Math.PI / 2)
+    ctx.stroke()
 
     ctx.fillStyle = waveColor
     ctx.beginPath()
-    ctx.arc(waveCenter.x, waveCenter.y, waveRadius, 0, Math.PI * 2)
+    ctx.arc(waveCenter.x, waveCenter.y, 7, 0, Math.PI * 2)
     ctx.fill()
 
     ctx.fillStyle = '#ffffff'
     ctx.beginPath()
-    ctx.arc(waveCenter.x, waveCenter.y, waveRadius * 0.4, 0, Math.PI * 2)
+    ctx.arc(waveCenter.x, waveCenter.y, 2.5, 0, Math.PI * 2)
     ctx.fill()
 
-    if (t >= 1.0 && Math.abs(waveCenter.x - endX) < 5 && Math.abs(waveCenter.y - sensorY) < 5) {
+    if (t >= 1.0) {
       const currentTOF = crackFound ? detourPathTOF : directPathTOF
-      const finalMsg = crackFound ? 'RECEIVED (Detour Path)' : 'RECEIVED (Direct Path)'
-      finalMessage = `Analysis Complete: ${finalMsg}. Measured TOF: ${currentTOF} μs`
+      const pathType = crackFound ? 'Detour path' : 'Direct path'
+      finalMessage = `Complete: ${pathType} received. Simulated TOF: ${currentTOF} μs.`
     }
   }
 
-  const sensorRadius = 6
+  // Transmitter (T) transducer
+  ctx.fillStyle = '#1e3a5f'
+  ctx.fillRect(startX - 9, sensorY - 11, 12, 22)
+  ctx.fillStyle = '#1e3a5f'
+  ctx.font = CANVAS_FONT_BOLD
+  ctx.textAlign = 'right'
+  ctx.fillText('TX', startX - 14, sensorY + 4)
 
-  const tX = startX
-  ctx.fillStyle = '#2563eb'
-  ctx.beginPath()
-  ctx.arc(tX, sensorY, sensorRadius, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#1e3a8a'
-  ctx.font = '14px Inter'
-  ctx.fillText('T', tX - 3, sensorY - 15)
-
-  const rX = endX
-  ctx.fillStyle = '#dc2626'
-  ctx.beginPath()
-  ctx.arc(rX, sensorY, sensorRadius, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#991b1b'
-  ctx.fillText('R', rX - 3, sensorY - 15)
+  // Receiver (R) transducer
+  ctx.fillStyle = '#334155'
+  ctx.fillRect(endX - 3, sensorY - 11, 12, 22)
+  ctx.fillStyle = '#334155'
+  ctx.font = CANVAS_FONT_BOLD
+  ctx.textAlign = 'left'
+  ctx.fillText('RX', endX + 14, sensorY + 4)
 
   return { finalMessage }
 }

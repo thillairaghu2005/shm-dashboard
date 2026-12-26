@@ -1,3 +1,6 @@
+import type { FormEvent } from 'react'
+import { StatusBadge } from '../Shared/StatusBadge'
+
 interface OptimizationFormProps {
   density: number
   setDensity: (value: number) => void
@@ -5,9 +8,10 @@ interface OptimizationFormProps {
   setAi: (value: number) => void
   manual: number
   setManual: (value: number) => void
+  used: number
   remaining: number
   overBudget: boolean
-  onSubmit: (e: React.FormEvent) => void
+  onSubmit: (e: FormEvent) => void
   pressed: boolean
 }
 
@@ -18,20 +22,28 @@ export function OptimizationForm({
   setAi,
   manual,
   setManual,
+  used,
   remaining,
   overBudget,
   onSubmit,
   pressed,
 }: OptimizationFormProps) {
-  return (
-    <div className="neumorphic-card p-8 space-y-6">
-      <h3 className="text-2xl font-semibold text-gray-700">Allocate Inspection Budget (%)</h3>
+  const remainingTone = overBudget ? 'error' : remaining === 0 ? 'success' : 'warning'
+  const remainingLabel = overBudget
+    ? `Over by ${Math.abs(remaining)}%`
+    : remaining === 0
+      ? 'Fully allocated'
+      : `${remaining}% unallocated`
 
-      <form id="optimization-form" onSubmit={onSubmit} className="space-y-4">
-        <div>
-          <label htmlFor="budget-density" className="block text-sm font-medium mb-1 flex justify-between">
-            <span>Sensor Placement Density (Data Quality) (%)</span>
-            <span id="val-density" className="font-bold text-blue-600">
+  return (
+    <div className="shm-panel p-6 flex flex-col gap-5">
+      <h2 className="text-base font-semibold text-fg">Allocate inspection budget (%)</h2>
+
+      <form id="optimization-form" onSubmit={onSubmit} className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="budget-density" className="flex items-center justify-between gap-2 text-sm">
+            <span className="font-secondary font-medium text-fg-secondary">Sensor placement density</span>
+            <span id="val-density" className="font-secondary font-semibold text-fg tabular-nums">
               {density}%
             </span>
           </label>
@@ -42,13 +54,15 @@ export function OptimizationForm({
             min={0}
             max={100}
             onChange={(e) => setDensity(parseInt(e.target.value, 10))}
-            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer range-lg"
+            className="shm-range"
           />
+          <span className="font-secondary text-xs text-fg-muted">Target benchmark: 50%</span>
         </div>
-        <div>
-          <label htmlFor="budget-ai" className="block text-sm font-medium mb-1 flex justify-between">
-            <span>AI Processing Time (CNN Analysis) (%)</span>
-            <span id="val-ai" className="font-bold text-red-600">
+
+        <div className="flex flex-col gap-2">
+          <label htmlFor="budget-ai" className="flex items-center justify-between gap-2 text-sm">
+            <span className="font-secondary font-medium text-fg-secondary">AI processing (CNN analysis)</span>
+            <span id="val-ai" className="font-secondary font-semibold text-fg tabular-nums">
               {ai}%
             </span>
           </label>
@@ -59,13 +73,15 @@ export function OptimizationForm({
             min={0}
             max={100}
             onChange={(e) => setAi(parseInt(e.target.value, 10))}
-            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer range-lg"
+            className="shm-range"
           />
+          <span className="font-secondary text-xs text-fg-muted">Target benchmark: 30%</span>
         </div>
-        <div>
-          <label htmlFor="budget-manual" className="block text-sm font-medium mb-1 flex justify-between">
-            <span>Manual Verification/Reports (%)</span>
-            <span id="val-manual" className="font-bold text-gray-600">
+
+        <div className="flex flex-col gap-2">
+          <label htmlFor="budget-manual" className="flex items-center justify-between gap-2 text-sm">
+            <span className="font-secondary font-medium text-fg-secondary">Manual verification &amp; reports</span>
+            <span id="val-manual" className="font-secondary font-semibold text-fg tabular-nums">
               {manual}%
             </span>
           </label>
@@ -76,22 +92,34 @@ export function OptimizationForm({
             min={0}
             max={100}
             onChange={(e) => setManual(parseInt(e.target.value, 10))}
-            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer range-lg"
+            className="shm-range"
           />
+          <span className="font-secondary text-xs text-fg-muted">Target benchmark: 20%</span>
         </div>
 
-        <div className="neumorphic-card p-4 rounded-xl text-center font-bold">
-          <p className="text-sm font-medium text-gray-500">Remaining Budget %</p>
-          <p id="remaining-budget" className={`text-2xl ${overBudget ? 'text-red-600' : 'text-yellow-600'}`}>
-            {overBudget ? `OVER budget by ${Math.abs(remaining)}%` : `${remaining}%`}
-          </p>
+        <div className="shm-well p-4 flex items-center justify-between gap-3">
+          <div className="flex flex-col gap-0.5">
+            <span className="font-secondary text-xs text-fg-muted">Remaining budget</span>
+            <span
+              id="remaining-budget"
+              className={`text-xl font-semibold tabular-nums ${overBudget ? 'text-status-error' : 'text-fg'}`}
+            >
+              {overBudget ? `-${Math.abs(remaining)}%` : `${remaining}%`}
+            </span>
+          </div>
+          <div className="flex flex-col items-end gap-1">
+            <StatusBadge tone={remainingTone}>{remainingLabel}</StatusBadge>
+            <span className="font-secondary text-[0.6875rem] text-fg-muted tabular-nums">
+              {used}% / 100% used
+            </span>
+          </div>
         </div>
 
         <button
           type="submit"
           id="optimize-btn"
           disabled={overBudget}
-          className={`w-full mt-6 py-3 font-bold text-lg neumorphic-cta${pressed ? ' neumorphic-pressed' : ''}`}
+          className={`shm-btn-primary w-full py-2.5 text-sm${pressed ? ' scale-[0.99]' : ''}`}
         >
           Calculate Detection Accuracy
         </button>

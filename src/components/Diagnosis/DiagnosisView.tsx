@@ -12,24 +12,27 @@ export function DiagnosisView() {
   return (
     <div
       id="view-ai-diagnosis"
-      className={`app-view space-y-12${activeView === 'ai-diagnosis' ? ' active' : ''}`}
+      className={`app-view flex flex-col gap-10${activeView === 'ai-diagnosis' ? ' active' : ''}`}
     >
-      <ViewHeader title="AI Signal Diagnostics" viewId="ai-diagnosis" />
-      <p className="text-gray-600 max-w-3xl">
-        This module provides AI-based diagnosis for signal anomalies and simulates the image processing
-        pipeline used by the CNN crack classification models. Deep learning enables accurate microcrack
-        classification.
-      </p>
+      <ViewHeader
+        title="AI Signal Diagnostics"
+        description="Triage ultrasonic waveform anomalies with rule-based mitigation plans and simulate wavelet scalogram inputs used by CNN crack classifiers."
+        viewId="ai-diagnosis"
+      />
 
-      <section className="space-y-6">
-        <h3 className="text-3xl font-semibold text-gray-700">1. Anomaly Diagnosis &amp; Action Plan</h3>
-        <div className="grid lg:grid-cols-2 gap-12 items-start">
-          <DiagnosisForm symptom={symptom} setSymptom={setSymptom} onRun={runDiagnosis} pressed={pressed} />
-          <DiagnosisOutput result={result} />
+      <section className="flex flex-col gap-5" aria-labelledby="anomaly-heading">
+        <h2 id="anomaly-heading" className="text-lg font-semibold tracking-tight text-fg">
+          Anomaly diagnosis &amp; action plan
+        </h2>
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-5">
+            <DiagnosisForm symptom={symptom} setSymptom={setSymptom} onRun={runDiagnosis} pressed={pressed} />
+          </div>
+          <div className="lg:col-span-7">
+            <DiagnosisOutput result={result} />
+          </div>
         </div>
       </section>
-
-      <div className="h-px bg-gray-300 my-10" />
 
       <ScalogramSection />
     </div>

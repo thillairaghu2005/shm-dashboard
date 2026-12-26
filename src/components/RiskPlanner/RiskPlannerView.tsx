@@ -24,36 +24,46 @@ export function RiskPlannerView() {
   return (
     <div
       id="view-risk-planner"
-      className={`app-view space-y-12${activeView === 'risk-planner' ? ' active' : ''}`}
+      className={`app-view flex flex-col gap-10${activeView === 'risk-planner' ? ' active' : ''}`}
     >
-      <ViewHeader title="Structural Risk Assessment & Maintenance Planner" viewId="risk-planner" />
-      <p className="text-gray-600 max-w-3xl">
-        Input field data, ultrasonic, and material chemistry readings to get an AI-powered risk score,
-        then generate a maintenance action plan. Accurate input leads to precise maintenance scheduling.
-      </p>
+      <ViewHeader
+        title="Risk Assessment & Maintenance Planner"
+        description="Combine ultrasonic metrics and concrete chemistry readings to calculate structural risk, then generate a prioritized 30-day maintenance schedule."
+        viewId="risk-planner"
+      />
 
-      <section className="space-y-6">
-        <h3 className="text-3xl font-semibold text-gray-700">1. Analyze Structural Risk</h3>
-        <div className="grid lg:grid-cols-2 gap-12 items-start">
-          <RiskAnalyzerForm register={register} onSubmit={onSubmit} pressed={riskPressed} />
-          <RiskAnalyzerOutput result={result} />
+      <section className="flex flex-col gap-5" aria-labelledby="risk-section-heading">
+        <h2 id="risk-section-heading" className="text-lg font-semibold tracking-tight text-fg">
+          Structural risk scoring
+        </h2>
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-7">
+            <RiskAnalyzerForm register={register} onSubmit={onSubmit} pressed={riskPressed} />
+          </div>
+          <div className="lg:col-span-5">
+            <RiskAnalyzerOutput result={result} />
+          </div>
         </div>
       </section>
 
-      <div className="h-px bg-gray-300 my-10" />
-
-      <section className="space-y-6">
-        <h3 className="text-3xl font-semibold text-gray-700">2. Generate Maintenance Plan</h3>
-        <div className="grid lg:grid-cols-2 gap-12 items-start">
-          <PlannerForm
-            component={component}
-            setComponent={setComponent}
-            risk={risk}
-            setRisk={setRisk}
-            onView={viewStructurePlan}
-            pressed={plannerPressed}
-          />
-          <PlannerOutput component={displayedComponent} risk={displayedRisk} />
+      <section className="flex flex-col gap-5" aria-labelledby="planner-section-heading">
+        <h2 id="planner-section-heading" className="text-lg font-semibold tracking-tight text-fg">
+          Maintenance schedule generator
+        </h2>
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-5">
+            <PlannerForm
+              component={component}
+              setComponent={setComponent}
+              risk={risk}
+              setRisk={setRisk}
+              onView={viewStructurePlan}
+              pressed={plannerPressed}
+            />
+          </div>
+          <div className="lg:col-span-7">
+            <PlannerOutput component={displayedComponent} risk={displayedRisk} />
+          </div>
         </div>
       </section>
     </div>

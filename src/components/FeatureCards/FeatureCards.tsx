@@ -1,57 +1,80 @@
 import type { ComponentType } from 'react'
 import { Brain, CircuitBoard, Library, MessagesSquare } from 'lucide-react'
+import { useView } from '../../hooks/useView'
+import type { ViewId } from '../../types'
 
 interface Feature {
-  icon: ComponentType<{ className?: string }>
-  iconColorClass: string
+  icon: ComponentType<{ className?: string; strokeWidth?: number }>
   title: string
   description: string
+  viewId: ViewId
+  actionLabel: string
 }
 
 const features: Feature[] = [
   {
     icon: Library,
-    iconColorClass: 'text-indigo-500',
     title: 'Research Library',
-    description:
-      'Digital content on ultrasonic wave principles, sensor deployment, and NDT standards.',
+    description: 'Reference modules covering P-wave propagation, sensor coupling, and NDT standards.',
+    viewId: 'library',
+    actionLabel: 'Open library',
   },
   {
     icon: Brain,
-    iconColorClass: 'text-red-500',
-    title: 'Crack AI Classification',
-    description: 'Time-Frequency analysis using CNNs for accurate classification of microcrack severity.',
+    title: 'Signal Diagnostics',
+    description: 'Rule-based anomaly triage paired with simulated wavelet scalogram classification.',
+    viewId: 'ai-diagnosis',
+    actionLabel: 'Open diagnostics',
   },
   {
     icon: MessagesSquare,
-    iconColorClass: 'text-gray-500',
-    title: '24/7 SHM Expert AI',
-    description:
-      'AI-driven assistance for real-time problem-solving and immediate support on sensor readings.',
+    title: 'Expert Chat',
+    description: 'Interactive local assistant answering questions on TOF, PV, attenuation, and GPR.',
+    viewId: 'chatbot',
+    actionLabel: 'Open assistant',
   },
   {
     icon: CircuitBoard,
-    iconColorClass: 'text-purple-500',
-    title: 'Hardware Integration',
-    description:
-      'Interface design involving Arduino/ESP32 for signal generation, acquisition, and reliable data logging.',
+    title: 'Wave & Coverage Modeling',
+    description: 'Simulate crack size, transducer frequency, and detour arrival paths on interactive canvases.',
+    viewId: 'wave-analyzer',
+    actionLabel: 'Open analyzer',
   },
 ]
 
 export function FeatureCards() {
+  const { setView } = useView()
+
   return (
-    <section className="pt-10">
-      <h3 className="text-3xl font-bold text-center mb-16 text-gray-800">Core Project Objectives</h3>
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-        {features.map((feature) => (
-          <div key={feature.title} className="neumorphic-card p-6 text-center space-y-4">
-            <feature.icon
-              className={`w-10 h-10 ${feature.iconColorClass} mx-auto neumorphic-card p-3 rounded-xl`}
-            />
-            <h4 className="text-xl font-semibold text-gray-700">{feature.title}</h4>
-            <p className="text-gray-600 text-sm">{feature.description}</p>
-          </div>
-        ))}
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-lg font-semibold tracking-tight text-fg">Inspection modules</h2>
+        <p className="text-sm text-fg-secondary">
+          Jump directly to any workflow in the monitoring suite.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {features.map((feature) => {
+          const Icon = feature.icon
+          return (
+            <button
+              type="button"
+              key={feature.title}
+              onClick={() => setView(feature.viewId, feature.title)}
+              className="shm-panel p-5 text-left flex flex-col gap-3 hover:bg-subtle/60 transition-colors cursor-pointer"
+            >
+              <Icon className="w-5 h-5 text-accent" strokeWidth={1.75} />
+              <div className="flex flex-col gap-1.5 flex-1">
+                <h3 className="text-[0.9375rem] font-semibold text-fg">{feature.title}</h3>
+                <p className="text-sm text-fg-secondary leading-relaxed">{feature.description}</p>
+              </div>
+              <span className="font-secondary text-xs font-medium text-accent pt-1">
+                {feature.actionLabel}
+              </span>
+            </button>
+          )
+        })}
       </div>
     </section>
   )

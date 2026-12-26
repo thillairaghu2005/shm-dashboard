@@ -8,16 +8,41 @@ interface DocumentationPaneProps {
 }
 
 export function DocumentationPane({ content, visible, paneRef }: DocumentationPaneProps) {
+  if (!visible) return null
+
   return (
-    <div
+    <article
       ref={paneRef}
       id="documentation-pane"
-      className={`neumorphic-card p-8 space-y-6 mt-12 min-h-[500px] bg-gray-100 text-left${visible ? '' : ' hidden'}`}
+      className="shm-panel p-6 sm:p-8 flex flex-col gap-6"
     >
-      <h3 id="doc-title" className="text-3xl font-bold doc-header text-gray-800 border-b-2 border-gray-400 pb-4">
-        {content.title} - Full Technical Overview
+      <h3 id="doc-title" className="text-xl sm:text-2xl font-semibold tracking-tight text-fg">
+        {content.title} — Technical Overview
       </h3>
-      <div id="doc-content" className="space-y-6" dangerouslySetInnerHTML={{ __html: content.fullDocumentation }} />
-    </div>
+
+      <div id="doc-content" className="flex flex-col gap-6 max-w-3xl">
+        {content.sections.map((section) => (
+          <section key={section.heading} className="flex flex-col gap-2.5">
+            <h4 className="text-base font-semibold text-fg">{section.heading}</h4>
+
+            {section.paragraphs?.map((paragraph) => (
+              <p key={paragraph} className="text-sm sm:text-[0.9375rem] text-fg-secondary leading-relaxed">
+                {paragraph}
+              </p>
+            ))}
+
+            {section.bullets && (
+              <ul className="list-disc pl-5 flex flex-col gap-2 text-sm sm:text-[0.9375rem] text-fg-secondary leading-relaxed">
+                {section.bullets.map((bullet) => (
+                  <li key={bullet.label}>
+                    <strong className="font-semibold text-fg">{bullet.label}:</strong> {bullet.detail}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+      </div>
+    </article>
   )
 }

@@ -1,45 +1,41 @@
-import type { SyntheticEvent } from 'react'
+import { ArrowRight } from 'lucide-react'
 import { useView } from '../../hooks/useView'
-
-const FALLBACK_IMAGE = 'https://placehold.co/400x300/e0e5ec/2a3e59?text=Ultrasonic+SHM+Diagram'
-
-function handleImageError(e: SyntheticEvent<HTMLImageElement>) {
-  e.currentTarget.onerror = null
-  e.currentTarget.src = FALLBACK_IMAGE
-}
+import { HeroDiagram } from './HeroDiagram'
 
 export function Hero() {
   const { setView } = useView()
 
   return (
-    <section className="pb-10 grid lg:grid-cols-2 gap-16 items-center">
-      <div className="space-y-6">
-        <h2 className="text-4xl font-extrabold tracking-tight text-gray-900">
-          Detect Cracks Early. Prevent Disasters.
+    <section className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <div className="lg:col-span-6 flex flex-col gap-5">
+        <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-fg leading-snug">
+          Inspect internal concrete integrity using simulated ultrasonic wave analysis.
         </h2>
-        <p className="text-xl text-gray-600">
-          InfraScan Pro is a smart system identifying internal concrete flaws by analyzing ultrasonic
-          wave delays, ensuring structural integrity and public safety.
+        <p className="text-[0.9375rem] sm:text-base text-fg-secondary leading-relaxed max-w-xl">
+          Evaluate Time of Flight delays, pulse velocity degradation, signal attenuation, and
+          maintenance risk locally in the browser without requiring live field hardware.
         </p>
-        <button
-          onClick={() => setView('metrics', 'Live NDT Data')}
-          className="mt-4 px-8 py-3 text-lg font-bold neumorphic-cta"
-        >
-          Explore Now
-        </button>
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <button
+            type="button"
+            onClick={() => setView('metrics', 'Live NDT Data')}
+            className="shm-btn-primary px-5 py-2.5 text-sm"
+          >
+            <span>Open Live NDT Data</span>
+            <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setView('coverage-map', 'Coverage Map')}
+            className="shm-btn-secondary px-5 py-2.5 text-sm"
+          >
+            Inspect Coverage Map
+          </button>
+        </div>
       </div>
 
-      <div className="neumorphic-card p-4 mx-auto max-w-sm w-full lg:max-w-md">
-        <div>
-          <div>
-            <img
-              src="/img/img1.png"
-              alt="Ultrasonic SHM System Diagram"
-              className="w-full h-full object-cover"
-              onError={handleImageError}
-            />
-          </div>
-        </div>
+      <div className="lg:col-span-6">
+        <HeroDiagram />
       </div>
     </section>
   )

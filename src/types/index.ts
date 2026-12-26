@@ -37,6 +37,8 @@ export type MetricId =
   | 'depth'
   | 'temp'
 
+export type SemanticTone = 'neutral' | 'success' | 'warning' | 'error' | 'info'
+
 export interface MetricStatus {
   className: string
   text: string
@@ -55,11 +57,22 @@ export interface DerivedMetrics {
 
 export type LibraryCategory = 'ultrasonic' | 'ai' | 'materials'
 
+export interface DocumentationBullet {
+  label: string
+  detail: string
+}
+
+export interface DocumentationSection {
+  heading: string
+  paragraphs?: string[]
+  bullets?: DocumentationBullet[]
+}
+
 export interface LibraryEntry {
   title: string
   description: string
   modules: string[]
-  fullDocumentation: string
+  sections: DocumentationSection[]
 }
 
 export type StructureType = 'pillar' | 'beam' | 'slab' | 'foundation'
@@ -83,6 +96,7 @@ export interface RiskResult {
   score: number
   grade: string
   colorClass: string
+  tone: SemanticTone
   expectedDepthCm: number
   repairPriorityCost: number
 }
@@ -108,6 +122,7 @@ export interface ScalogramResult {
   prediction: string
   confidence: number
   colorClass: string
+  tone: SemanticTone
   visualText: string
 }
 

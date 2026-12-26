@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { UseFormRegister } from 'react-hook-form'
 import type { RiskFormValues } from '../../types'
 
@@ -8,28 +9,39 @@ interface RiskAnalyzerFormProps {
 }
 
 export function RiskAnalyzerForm({ register, onSubmit, pressed }: RiskAnalyzerFormProps) {
-  return (
-    <div className="neumorphic-card p-8 space-y-6">
-      <h4 className="text-2xl font-semibold text-gray-700 mb-4">Input Structural &amp; Wave Data</h4>
+  const [formError, setFormError] = useState<string | null>(null)
 
-      <form id="demo-form" onSubmit={onSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    if (!event.currentTarget.checkValidity()) {
+      setFormError('Verify all numeric inputs are within the valid engineering ranges.')
+      return
+    }
+    setFormError(null)
+    onSubmit(event)
+  }
+
+  return (
+    <div className="shm-panel p-6 flex flex-col gap-5">
+      <h3 className="text-base font-semibold text-fg">Structural &amp; ultrasonic parameters</h3>
+
+      <form id="demo-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="input-structure" className="block text-sm font-medium mb-1">
-              Structure Type
+            <label htmlFor="input-structure" className="shm-label">
+              Structure type
             </label>
-            <select id="input-structure" className="neumorphic-input cursor-pointer" {...register('structure')}>
-              <option value="pillar">Bridge/Pillar</option>
+            <select id="input-structure" className="shm-input cursor-pointer" {...register('structure')}>
+              <option value="pillar">Bridge / Pillar</option>
               <option value="beam">Building Beam</option>
-              <option value="slab">Road/Slab</option>
+              <option value="slab">Road / Slab</option>
               <option value="foundation">Foundation</option>
             </select>
           </div>
           <div>
-            <label htmlFor="input-mix-grade" className="block text-sm font-medium mb-1">
-              Concrete Mix Grade
+            <label htmlFor="input-mix-grade" className="shm-label">
+              Concrete mix grade
             </label>
-            <select id="input-mix-grade" className="neumorphic-input cursor-pointer" {...register('mixGrade')}>
+            <select id="input-mix-grade" className="shm-input cursor-pointer" {...register('mixGrade')}>
               <option value="m20">M20 (Standard)</option>
               <option value="m30">M30 (Good)</option>
               <option value="m40">M40 (High Strength)</option>
@@ -37,137 +49,163 @@ export function RiskAnalyzerForm({ register, onSubmit, pressed }: RiskAnalyzerFo
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="input-tof" className="block text-sm font-medium mb-1">
+            <label htmlFor="input-tof" className="shm-label">
               Time of Flight (μs)
             </label>
             <input
               type="number"
               id="input-tof"
-              className="neumorphic-input"
+              min={0}
+              max={1000}
+              step="0.1"
+              className="shm-input tabular-nums"
               required
               placeholder="Optimal < 80"
-              {...register('tof', { valueAsNumber: true })}
+              {...register('tof', { valueAsNumber: true, min: 0, max: 1000 })}
             />
           </div>
           <div>
-            <label htmlFor="input-pv" className="block text-sm font-medium mb-1">
+            <label htmlFor="input-pv" className="shm-label">
               Pulse Velocity (km/s)
             </label>
             <input
               type="number"
               id="input-pv"
-              step="0.1"
-              className="neumorphic-input"
+              min={0.5}
+              max={8}
+              step="0.01"
+              className="shm-input tabular-nums"
               required
               placeholder="Optimal > 4.0"
-              {...register('pv', { valueAsNumber: true })}
+              {...register('pv', { valueAsNumber: true, min: 0.5, max: 8 })}
             />
           </div>
           <div>
-            <label htmlFor="input-attenuation" className="block text-sm font-medium mb-1">
+            <label htmlFor="input-attenuation" className="shm-label">
               Attenuation (dB)
             </label>
             <input
               type="number"
               id="input-attenuation"
-              className="neumorphic-input"
+              min={0}
+              max={100}
+              step="0.1"
+              className="shm-input tabular-nums"
               required
-              {...register('attenuation', { valueAsNumber: true })}
+              {...register('attenuation', { valueAsNumber: true, min: 0, max: 100 })}
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="input-chlorine-risk" className="block text-sm font-medium mb-1">
-              Chlorine Ion Conc. (% wt cement)
+            <label htmlFor="input-chlorine-risk" className="shm-label">
+              Chlorine ion conc. (% wt cement)
             </label>
             <input
               type="number"
               id="input-chlorine-risk"
-              step="0.05"
-              className="neumorphic-input"
+              min={0}
+              max={5}
+              step="0.01"
+              className="shm-input tabular-nums"
               required
               placeholder="Critical > 0.4%"
-              {...register('chlorineRisk', { valueAsNumber: true })}
+              {...register('chlorineRisk', { valueAsNumber: true, min: 0, max: 5 })}
             />
           </div>
           <div>
-            <label htmlFor="input-ph-risk" className="block text-sm font-medium mb-1">
-              Concrete pH Level
+            <label htmlFor="input-ph-risk" className="shm-label">
+              Concrete pH level
             </label>
             <input
               type="number"
               id="input-ph-risk"
-              step="0.5"
-              className="neumorphic-input"
+              min={0}
+              max={14}
+              step="0.1"
+              className="shm-input tabular-nums"
               required
-              placeholder="Carbonation Risk < 9.5"
-              {...register('phRisk', { valueAsNumber: true })}
+              placeholder="Carbonation < 9.5"
+              {...register('phRisk', { valueAsNumber: true, min: 0, max: 14 })}
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="input-thickness" className="block text-sm font-medium mb-1">
-              Section Thickness (cm)
+            <label htmlFor="input-thickness" className="shm-label">
+              Section thickness (cm)
             </label>
             <input
               type="number"
               id="input-thickness"
-              className="neumorphic-input"
+              min={1}
+              max={500}
+              className="shm-input tabular-nums"
               required
-              {...register('thickness', { valueAsNumber: true })}
+              {...register('thickness', { valueAsNumber: true, min: 1, max: 500 })}
             />
           </div>
           <div>
-            <label htmlFor="input-crack-width" className="block text-sm font-medium mb-1">
-              Observed Crack Width (mm)
+            <label htmlFor="input-crack-width" className="shm-label">
+              Crack width (mm)
             </label>
             <input
               type="number"
               id="input-crack-width"
-              step="0.1"
-              className="neumorphic-input"
+              min={0}
+              max={50}
+              step="0.01"
+              className="shm-input tabular-nums"
               required
-              {...register('crackWidth', { valueAsNumber: true })}
+              {...register('crackWidth', { valueAsNumber: true, min: 0, max: 50 })}
             />
           </div>
           <div>
-            <label htmlFor="input-cover-depth" className="block text-sm font-medium mb-1">
-              Rebar Cover Depth (mm)
+            <label htmlFor="input-cover-depth" className="shm-label">
+              Rebar cover depth (mm)
             </label>
             <input
               type="number"
               id="input-cover-depth"
-              className="neumorphic-input"
+              min={0}
+              max={200}
+              className="shm-input tabular-nums"
               required
-              placeholder="Min 20mm"
-              {...register('coverDepth', { valueAsNumber: true })}
+              placeholder="Min 20 mm"
+              {...register('coverDepth', { valueAsNumber: true, min: 0, max: 200 })}
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="input-repair-cost" className="block text-sm font-medium mb-1">
-            Estimated Inspection Cost (₹, mock)
+          <label htmlFor="input-repair-cost" className="shm-label">
+            Estimated inspection cost (INR, simulated)
           </label>
           <input
             type="number"
             id="input-repair-cost"
-            className="neumorphic-input"
+            min={0}
+            max={100000000}
+            className="shm-input tabular-nums"
             required
-            {...register('repairCost', { valueAsNumber: true })}
+            {...register('repairCost', { valueAsNumber: true, min: 0, max: 100000000 })}
           />
         </div>
+
+        {formError && (
+          <p role="alert" className="text-sm text-status-error">
+            {formError}
+          </p>
+        )}
 
         <button
           type="submit"
           id="recommend-btn"
-          className={`w-full mt-6 py-3 font-bold text-lg neumorphic-cta${pressed ? ' neumorphic-pressed' : ''}`}
+          className={`shm-btn-primary w-full py-2.5 text-sm mt-1${pressed ? ' scale-[0.99]' : ''}`}
         >
           Analyze Structural Risk
         </button>
